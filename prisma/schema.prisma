@@ -1,0 +1,28 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Workspace {
+  id           String   @id @default(cuid())
+  name         String
+  plan         String   @default("free")
+  creditBalance Int     @default(500)
+  stripeCustomerId String? @unique
+  createdAt    DateTime @default(now())
+  ledger       CreditLedger[]
+}
+
+model CreditLedger {
+  id          String   @id @default(cuid())
+  workspaceId String
+  delta       Int
+  reason      String
+  requestId   String   @unique
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+}
